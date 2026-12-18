@@ -1,13 +1,62 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --color-brand-50: #eef6ff;
-  --color-brand-500: #2563eb;
-  --color-brand-600: #1d4ed8;
-  --color-brand-700: #1e40af;
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-ink: #12233f;
+  --color-ink-soft: #46546d;
+  --color-paper: #f7f8fa;
+  --color-line: #d9dee7;
+  --color-marigold: #f7b801;
+  --color-mint: #0f8b6d;
+}
+
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 72rem;
+  padding-inline: 1.25rem;
+  @media (min-width: 40rem) {
+    padding-inline: 2rem;
+  }
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-paper font-sans text-ink antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* Highlighter-pen stroke behind a key figure */
+.marker {
+  background: linear-gradient(transparent 52%, var(--color-marigold) 52% 94%, transparent 94%);
+}
+
+/* Price struck through once on load */
+.strike {
+  background: linear-gradient(currentColor, currentColor) left center / 0% 2px no-repeat;
+  animation: strike 0.6s 0.6s ease-out forwards;
+}
+@keyframes strike {
+  to {
+    background-size: 100% 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strike {
+    animation: none;
+    background-size: 100% 2px;
+  }
 }
