@@ -8,7 +8,11 @@ export function useWorkloads() {
 
   useEffect(() => saveWorkloads(workloads), [workloads])
 
-  const add = useCallback(() => setWorkloads((w) => [...w, createEmptyWorkload()]), [])
+  const add = useCallback((patch?: Partial<WorkloadFormValues>) =>
+    setWorkloads((w) => [
+      ...w,
+      patch ? { ...createEmptyWorkload(), ...patch } : createEmptyWorkload(),
+    ]), [])
   const remove = useCallback(
     (id: string) => setWorkloads((w) => (w.length > 1 ? w.filter((x) => x.id !== id) : w)),
     [],

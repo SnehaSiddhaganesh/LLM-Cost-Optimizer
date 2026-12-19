@@ -16,7 +16,14 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
     ...init,
   })
   if (!response.ok) {
-    throw new ApiError(`Request failed: ${response.statusText}`, response.status)
+    let message = `Request failed: ${response.statusText}`
+    try {
+      const body = (await response.json()) as { error?: { message?: string } }
+      if (body.error?.message) message = body.error.message
+    } catch {
+      // Keep the HTTP status fallback when the response is not JSON.
+    }
+    throw new ApiError(message, response.status)
   }
   return (await response.json()) as T
 }

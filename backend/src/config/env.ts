@@ -10,6 +10,12 @@ const schema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
+  AI_DESCRIPTION_MAX_LENGTH: z.coerce.number().int().positive().default(4000),
+  AI_REQUESTS_PER_MINUTE: z.coerce.number().int().positive().default(10),
+  AI_DAILY_SPEND_CAP_USD: z.coerce.number().nonnegative().default(1),
+  AI_INPUT_COST_PER_1K_USD: z.coerce.number().nonnegative().default(0),
+  AI_OUTPUT_COST_PER_1K_USD: z.coerce.number().nonnegative().default(0),
+  AI_REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(20000),
 })
 
 const parsed = schema.safeParse(process.env)

@@ -63,6 +63,8 @@ export interface WorkloadFormValues {
   outputTokens: string
   cachePct: string
   batchPct: string
+  aiConfirmed: boolean
+  inferredFields: WorkloadField[]
 }
 
 /** Validated, parsed workload. This is what the cost module will consume. */

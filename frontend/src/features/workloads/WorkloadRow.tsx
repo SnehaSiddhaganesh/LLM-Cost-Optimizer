@@ -18,18 +18,45 @@ import {
 } from './types'
 
 const numberFields = [
-  { key: 'monthlyRequests', label: 'Monthly requests', hint: 'For example 250000' },
-  { key: 'inputTokens', label: 'Average input tokens per request', hint: 'Prompt plus context' },
-  { key: 'outputTokens', label: 'Average output tokens per request', hint: 'The model’s reply' },
+  {
+    key: 'monthlyRequests',
+    label: 'Monthly requests',
+    hint: 'For example 250000',
+    min: 1,
+    max: 1_000_000_000,
+    step: 1,
+  },
+  {
+    key: 'inputTokens',
+    label: 'Average input tokens per request',
+    hint: 'Prompt plus context',
+    min: 1,
+    max: 2_000_000,
+    step: 1,
+  },
+  {
+    key: 'outputTokens',
+    label: 'Average output tokens per request',
+    hint: 'The model’s reply',
+    min: 1,
+    max: 500_000,
+    step: 1,
+  },
   {
     key: 'cachePct',
     label: 'Repeated input prefix (%)',
     hint: 'Share of input identical across requests, such as a system prompt',
+    min: 0,
+    max: 100,
+    step: 0.01,
   },
   {
     key: 'batchPct',
     label: 'Batch-eligible requests (%)',
     hint: 'Share that can wait up to 24 hours',
+    min: 0,
+    max: 100,
+    step: 0.01,
   },
 ] as const
 
@@ -42,6 +69,7 @@ interface Props {
   onChange: (patch: Partial<WorkloadFormValues>) => void
   onBlur: (field: WorkloadField) => void
   onRemove: () => void
+  onConfirm: () => void
 }
 
 export function WorkloadRow({
@@ -53,12 +81,54 @@ export function WorkloadRow({
   onChange,
   onBlur,
   onRemove,
+  onConfirm,
 }: Props) {
   const err = (f: WorkloadField) => (show(f) ? errors[f] : undefined)
   const pid = (f: string) => `w${index}-${f}`
 
   return (
-    <fieldset className="rounded-lg border border-line bg-white p-5 sm:p-7">
+    <fieldset
+      className="rounded-lg border border-line bg-white p-5 sm:p-7"
+      data-ai-unconfirmed={values.inferredFields.length > 0 && !values.aiConfirmed ? 'true' : undefined}
+    >
+      {values.inferredFields.length > 0 && (
+        <div
+          className={
+            values.aiConfirmed
+              ? 'mt-1 rounded-md border border-mint/30 bg-mint/5 p-3 text-sm'
+              : 'mt-1 rounded-md border border-marigold bg-[#fffdf3] p-3 text-sm'
+          }
+        >
+          <strong>{values.aiConfirmed ? 'Confirmed AI extraction:' : 'AI-extracted values:'}</strong>{' '}
+          {values.inferredFields
+            .map((field) => {
+              const labels: Partial<Record<WorkloadField, string>> = {
+                provider: 'Provider',
+                modelId: 'Model',
+                monthlyRequests: 'Monthly requests',
+                inputTokens: 'Input tokens',
+                outputTokens: 'Output tokens',
+                taskType: 'Task type',
+                quality: 'Quality',
+                cachePct: 'Repeated prefix',
+                batchPct: 'Batch eligible',
+              }
+              return labels[field]
+            })
+            .filter(Boolean)
+            .join(', ')}
+          {!values.aiConfirmed && ' Review and confirm these values before saving.'}
+          {!values.aiConfirmed && (
+            <button
+              type="button"
+              onClick={onConfirm}
+              className="ml-3 rounded-md border border-ink px-3 py-1.5 font-medium hover:bg-paper"
+            >
+              Confirm extracted values
+            </button>
+          )}
+        </div>
+      )}
       <div className="flex items-center justify-between gap-4">
         <legend className="float-left font-display text-xl font-bold">Workload {index + 1}</legend>
         <button
@@ -144,9 +214,12 @@ export function WorkloadRow({
             {(p) => (
               <input
                 {...p}
-                type="text"
+                type="number"
                 inputMode="decimal"
                 autoComplete="off"
+                min={f.min}
+                max={f.max}
+                step={f.step}
                 className={controlClass(p['aria-invalid'])}
                 value={values[f.key]}
                 onChange={(e) => onChange({ [f.key]: e.target.value })}
@@ -157,7 +230,11 @@ export function WorkloadRow({
         ))}
       </div>
 
-      <fieldset className="mt-6" aria-describedby={pid('quality-desc')}>
+      <fieldset
+        className="mt-6"
+        aria-invalid={Boolean(err('quality'))}
+        aria-describedby={pid('quality-desc')}
+      >
         <legend className="mb-2 text-sm font-medium">Quality requirement</legend>
         <div className="grid gap-3 sm:grid-cols-3">
           {QUALITY_LEVELS.map((q) => (

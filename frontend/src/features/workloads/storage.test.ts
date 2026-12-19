@@ -7,7 +7,7 @@ describe('workload storage', () => {
     const w = {
       ...createEmptyWorkload(),
       provider: 'google' as const,
-      modelId: 'gemini-flash',
+      modelId: 'gemini-2.5-flash',
       monthlyRequests: '5000',
     }
     saveWorkloads([w])
@@ -28,5 +28,15 @@ describe('workload storage', () => {
     expect(w.provider).toBe('openai')
     expect(w.modelId).toBe('gpt-5')
     expect(w.quality).toBe('')
+  })
+
+  it('repairs duplicate ids so workload rows have stable React keys', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([createEmptyWorkload(), createEmptyWorkload()]))
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!)
+    saved[1].id = saved[0].id
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
+
+    const workloads = loadWorkloads()
+    expect(workloads[0].id).not.toBe(workloads[1].id)
   })
 })

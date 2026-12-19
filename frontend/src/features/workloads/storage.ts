@@ -1,11 +1,24 @@
 import { defaultModelId, isModelOf } from './modelCatalog'
-import { PROVIDERS, QUALITY_LEVELS, TASK_TYPES, type WorkloadFormValues } from './types'
+import {
+  PROVIDERS,
+  QUALITY_LEVELS,
+  TASK_TYPES,
+  type WorkloadField,
+  type WorkloadFormValues,
+} from './types'
 
 export const STORAGE_KEY = 'llm-cost-optimizer:workloads:v1'
 
+function createId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+  return `workload-${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
+
 export function createEmptyWorkload(): WorkloadFormValues {
   return {
-    id: crypto.randomUUID(),
+    id: createId(),
     provider: 'openai',
     modelId: defaultModelId('openai'),
     taskType: '',
@@ -15,6 +28,8 @@ export function createEmptyWorkload(): WorkloadFormValues {
     outputTokens: '',
     cachePct: '0',
     batchPct: '0',
+    aiConfirmed: false,
+    inferredFields: [],
   }
 }
 
@@ -27,6 +42,17 @@ function sanitize(raw: unknown): WorkloadFormValues {
   const r = raw as Record<string, unknown>
   const provider = PROVIDERS.find((p) => p === r.provider) ?? base.provider
   const modelId = isModelOf(provider, str(r.modelId)) ? str(r.modelId) : defaultModelId(provider)
+  const fieldNames: WorkloadField[] = [
+    'provider',
+    'modelId',
+    'monthlyRequests',
+    'inputTokens',
+    'outputTokens',
+    'taskType',
+    'quality',
+    'cachePct',
+    'batchPct',
+  ]
   return {
     id: str(r.id) || base.id,
     provider,
@@ -38,13 +64,27 @@ function sanitize(raw: unknown): WorkloadFormValues {
     outputTokens: str(r.outputTokens),
     cachePct: str(r.cachePct) || '0',
     batchPct: str(r.batchPct) || '0',
+    aiConfirmed: r.aiConfirmed === true,
+    inferredFields: Array.isArray(r.inferredFields)
+      ? r.inferredFields.filter((field): field is WorkloadField =>
+          fieldNames.includes(field as WorkloadField),
+        )
+      : [],
   }
 }
 
 export function loadWorkloads(): WorkloadFormValues[] {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
-    if (Array.isArray(parsed) && parsed.length) return parsed.map(sanitize)
+    if (Array.isArray(parsed) && parsed.length) {
+      const ids = new Set<string>()
+      return parsed.map((raw) => {
+        const workload = sanitize(raw)
+        if (ids.has(workload.id)) workload.id = createId()
+        ids.add(workload.id)
+        return workload
+      })
+    }
   } catch {
     // Corrupt JSON or storage blocked: fall through to a fresh form.
   }
