@@ -1,24 +1,48 @@
 # LLM pricing sources
 
-Pricing configuration version: **2026-12-18**
+Pricing configuration version: **2026-12-19**
 
-The engine reads these prices only from `backend/src/pricing/pricingConfig.ts`. Prices are USD per million tokens. Product prices can change; rerun verification and update the version whenever this file or the catalog changes.
+Prices are USD per million tokens and are stored in `backend/src/pricing/pricingConfig.ts`. This dated snapshot is not fetched dynamically. Recheck the official sources and update the version before changing any listed price.
 
-| Provider | Official source | Notes |
-|---|---|---|
-| OpenAI | https://developers.openai.com/api/docs/pricing | Input, output, cached input and batch-equivalent prices are taken from the published text-token table. |
-| Anthropic | https://platform.claude.com/docs/en/about-claude/pricing | Batch processing and cache hits are modeled using the official provider discounts: 50% batch and 10% cache-hit input price where applicable. |
-| Google Gemini | https://ai.google.dev/gemini-api/docs/pricing | Batch API is modeled at 50% of standard input and output prices. Context-cache reads are modeled at the published 10% cache input price. |
-| Mistral | https://docs.mistral.ai/inference/pricing | Batch pricing is included where documented. Prompt caching is unavailable in the centralized catalog and is reported as unsupported. |
-| DeepSeek | https://api-docs.deepseek.com/quick_start/pricing | Cache-hit input pricing is included. Batch inference was not treated as a guaranteed discount and is marked unavailable. |
+| Provider      | Official source                                                                                  | Pricing assumptions                                                                                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OpenAI        | https://developers.openai.com/api/docs/pricing                                                   | Standard text rates, cached-input rates, and Batch API rates for GPT-6.3 Astra, GPT-6.2 Sol, and GPT-6 Luna.                                                                                                        |
+| Anthropic     | https://platform.claude.com/docs/en/about-claude/pricing                                         | Standard rates and prompt-cache hit rates; Batch API prices apply the documented 50% discount. Cache creation/writes are not included.                                                                              |
+| Google Gemini | https://ai.google.dev/gemini-api/docs/pricing                                                    | Standard, cached-input and batch rates. Gemini 3.8 Flash uses the listed promotional rate through December 31, 2026. Gemini context-cache storage charges are excluded because retention duration is not collected. |
+| Mistral       | https://docs.mistral.ai/inference/pricing and https://docs.mistral.ai/inference/batch-processing | Standard and cached-input rates are from the pricing table. Batch rates apply the documented 50% discount.                                                                                                          |
+| DeepSeek      | https://api-docs.deepseek.com/quick_start/pricing                                                | Peak input, cache-hit input and output prices are used as a conservative deterministic baseline; actual off-peak rates are half. Batch discounts are unavailable in this catalog.                                   |
+
+## Catalog snapshot
+
+Every model row below is also linked to its provider source through `sourceUrl` in the pricing configuration. Prices are USD per million tokens. A dash means the source does not support that pricing feature for the listed model.
+
+| Model ID                | Input | Output | Cached input | Batch input / output | Price source                                                          |
+| ----------------------- | ----: | -----: | -----------: | -------------------: | --------------------------------------------------------------------- |
+| `gpt-6.3-astra`         |  8.00 |  40.00 |         0.40 |         4.00 / 20.00 | [OpenAI](https://developers.openai.com/api/docs/pricing)              |
+| `gpt-6.2-sol`           |  2.00 |  10.00 |         0.10 |          1.00 / 5.00 | [OpenAI](https://developers.openai.com/api/docs/pricing)              |
+| `gpt-6-luna`            |  0.10 |   0.50 |         0.01 |          0.05 / 0.25 | [OpenAI](https://developers.openai.com/api/docs/pricing)              |
+| `claude-opus-5-5`       |  4.00 |  20.00 |         0.20 |         2.00 / 10.00 | [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) |
+| `claude-sonnet-5-5`     |  2.00 |  10.00 |         0.10 |          1.00 / 5.00 | [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) |
+| `claude-haiku-4-5`      |  1.00 |   5.00 |         0.10 |          0.50 / 2.50 | [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) |
+| `gemini-4-carbon`       |  4.00 |  20.00 |         0.20 |         2.00 / 10.00 | [Google](https://ai.google.dev/gemini-api/docs/pricing)               |
+| `gemini-3.8-flash`      |  0.75 |   3.75 |        0.075 |        0.375 / 1.875 | [Google](https://ai.google.dev/gemini-api/docs/pricing)               |
+| `gemini-3.5-flash-lite` |  0.30 |   2.50 |         0.03 |          0.15 / 1.25 | [Google](https://ai.google.dev/gemini-api/docs/pricing)               |
+| `mistral-large-4`       |  0.70 |   2.10 |         0.07 |          0.35 / 1.05 | [Mistral](https://docs.mistral.ai/inference/pricing)                  |
+| `mistral-5-flash`       |  0.21 |   0.60 |        0.025 |         0.105 / 0.30 | [Mistral](https://docs.mistral.ai/inference/pricing)                  |
+| `mistral-5-nano`        | 0.105 |   0.30 |       0.0125 |        0.0525 / 0.15 | [Mistral](https://docs.mistral.ai/inference/pricing)                  |
+| `deepseek-flash`        |  0.30 |   1.20 |        0.006 |                    — | [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing)         |
+| `deepseek-v4-pro`       |  1.32 |   3.96 |        0.044 |                    — | [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing)         |
 
 ## Hosted open-weight models
 
-There is no single official provider price for hosted open-weight models. The engine does not invent a price or recommend a hosted open-weight model. If `open-weight` is selected, the result includes a warning and leaves provider-dependent costs unavailable.
+There is no single official provider price for hosted open-weight models. The engine does not invent a price or recommend a hosted open-weight model. If `open-weight` is selected, it returns unavailable costs and a warning.
 
 ## Calculation conventions
 
-- Cache and batch percentages are mutually exclusive shares to avoid double counting.
-- Optimization order: model downgrade, prompt caching, batch pricing, intelligent routing, Meterline 20% capacity discount.
-- Meterline is applied only to remaining list-price traffic after other mutually exclusive levers.
-- Batch pricing and prompt caching are omitted if the selected model's catalog row does not support them.
+- `cachePct` is applied to input tokens on interactive (non-batch) requests. `batchPct` is a request share. Caching is not assumed to be available on batch traffic, so these savings do not overlap.
+- Optimization order: model downgrade, prompt caching, batch pricing, intelligent routing, then the Meterline 20% commitment discount.
+- Intelligent routing uses an 80/20 split for eligible interactive requests. The repeated prefix stays on the recommended model; only uncached input tokens and outputs are costed on the routed share.
+- Meterline applies once to all provider spend remaining after the preceding levers.
+- Unsupported caching and batch features produce zero savings and a warning.
+- Task-tier heuristic: frontier requires flagship; code, RAG, and agentic workloads have a mid-tier floor; good-enough chat uses mid-tier; simpler workloads may use small. Recommendations are only from supported same-provider catalog entries and must be cheaper than the current model.
+- DeepSeek prices use peak rates; off-peak prices are not forecast because request time distribution is not an input.

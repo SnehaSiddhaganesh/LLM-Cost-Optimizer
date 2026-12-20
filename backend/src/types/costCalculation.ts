@@ -31,14 +31,28 @@ export interface ModelRecommendation {
   explanation: string
 }
 
+export interface ModelOptionComparison {
+  modelId: string
+  label: string
+  provider: WorkloadCalculationInput['provider']
+  monthlyCost: number
+  inputPerMillion: number
+  outputPerMillion: number
+  tier: 'flagship' | 'mid' | 'small'
+  meetsQualityFloor: boolean
+  tradeoff: string
+}
+
 export interface WorkloadCostResult {
   workloadId: string
   currentMonthlyCost: number | null
+  recommendedModelMonthlyCost: number | null
   optimizedMonthlyCost: number | null
   monthlySavings: number | null
   annualSavings: number | null
   leverSavings: LeverSavings
   recommendedModel: ModelRecommendation | null
+  comparisonModels: ModelOptionComparison[]
   routing: {
     enabled: boolean
     recommendedModelSharePct: number

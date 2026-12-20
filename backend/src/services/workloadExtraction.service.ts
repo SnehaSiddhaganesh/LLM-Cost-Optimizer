@@ -25,7 +25,7 @@ Rules:
 - Do not mark explicitly stated values as inferred.
 - Convert monthly usage to total monthly requests.
 - Estimate input and output tokens only when necessary; otherwise use null.
-- Use model IDs familiar from the provider, for example gpt-5-mini, claude-sonnet-4-5, gemini-2.5-flash, mistral-small-latest, deepseek-chat, or a hosted open-weight model name.
+- Use model IDs familiar from the provider, for example gpt-6.2-sol, claude-sonnet-5-5, gemini-3.8-flash, mistral-5-nano, deepseek-flash, or a hosted open-weight model name.
 - Return no markdown or extra text.`
 
 let dailySpend = 0
@@ -46,8 +46,9 @@ export function getDailySpend(): number {
 
 function recordEstimatedSpend(response: unknown): void {
   resetDailySpend()
-  const usage = (response as { usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number } })
-    .usageMetadata
+  const usage = (
+    response as { usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number } }
+  ).usageMetadata
   if (!usage) return
   const inputCost = ((usage.promptTokenCount ?? 0) / 1000) * env.AI_INPUT_COST_PER_1K_USD
   const outputCost = ((usage.candidatesTokenCount ?? 0) / 1000) * env.AI_OUTPUT_COST_PER_1K_USD
@@ -78,7 +79,10 @@ export async function extractWorkload(description: string): Promise<WorkloadExtr
       generation,
       new Promise<never>((_, reject) => {
         timer = setTimeout(
-          () => reject(new AppError('AI extraction timed out. Please try again or enter manually.', 504)),
+          () =>
+            reject(
+              new AppError('AI extraction timed out. Please try again or enter manually.', 504),
+            ),
           env.AI_REQUEST_TIMEOUT_MS,
         )
       }),
@@ -95,12 +99,18 @@ export async function extractWorkload(description: string): Promise<WorkloadExtr
     }
     const validated = workloadExtractionSchema.safeParse(parsed)
     if (!validated.success) {
-      throw new AppError('Gemini returned an invalid workload structure. Please try again or enter manually.', 502)
+      throw new AppError(
+        'Gemini returned an invalid workload structure. Please try again or enter manually.',
+        502,
+      )
     }
     return validated.data
   } catch (error) {
     if (error instanceof AppError) throw error
-    throw new AppError('AI extraction failed. Please try again or enter the workload manually.', 502)
+    throw new AppError(
+      'AI extraction failed. Please try again or enter the workload manually.',
+      502,
+    )
   } finally {
     if (timer) clearTimeout(timer)
   }

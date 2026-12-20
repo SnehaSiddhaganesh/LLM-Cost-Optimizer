@@ -7,16 +7,20 @@ import { useWorkloads } from './useWorkloads'
 import { countErrors, validateAll } from './validation'
 import { ApiError } from '@/services/apiClient'
 import { extractWorkload } from '@/services/workloadExtractionService'
+import { useNavigate } from 'react-router-dom'
+import { saveWorkloads } from './storage'
 
 export function WorkloadForm() {
+  const navigate = useNavigate()
   const { workloads, add, remove, update } = useWorkloads()
   const [touched, setTouched] = useState<Set<string>>(new Set())
   const [submitted, setSubmitted] = useState(false)
-  const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const [description, setDescription] = useState('')
   const [extracting, setExtracting] = useState(false)
-  const [extractionMessage, setExtractionMessage] = useState<{ ok: boolean; text: string } | null>(null)
+  const [extractionMessage, setExtractionMessage] = useState<{ ok: boolean; text: string } | null>(
+    null,
+  )
 
   const errors = useMemo(() => validateAll(workloads), [workloads])
   const total = countErrors(errors)
@@ -27,7 +31,7 @@ export function WorkloadForm() {
   const onSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault()
     setSubmitted(true)
-    const unconfirmed = workloads.filter((w) => w.inferredFields.length > 0 && !w.aiConfirmed)
+    const unconfirmed = workloads.filter((w) => w.aiExtracted && !w.aiConfirmed)
     if (unconfirmed.length) {
       setMessage({
         ok: false,
@@ -36,22 +40,17 @@ export function WorkloadForm() {
       document.querySelector<HTMLElement>('[data-ai-unconfirmed="true"]')?.focus()
       return
     }
-    setSaving(true)
-    window.setTimeout(() => {
-      setSaving(false)
-      if (total) {
-        setMessage({
-          ok: false,
-          text: `Fix ${total} ${total === 1 ? 'error' : 'errors'} before continuing.`,
-        })
-        document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-      } else {
-        setMessage({
-          ok: true,
-          text: `${workloads.length} ${workloads.length === 1 ? 'workload is' : 'workloads are'} valid and saved in this browser.`,
-        })
-      }
-    }, 400)
+    if (total) {
+      setMessage({
+        ok: false,
+        text: `Fix ${total} ${total === 1 ? 'error' : 'errors'} before continuing.`,
+      })
+      document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+      return
+    }
+
+    saveWorkloads(workloads)
+    navigate('/results')
   }
 
   const onExtract = async () => {
@@ -73,6 +72,7 @@ export function WorkloadForm() {
         outputTokens: w.outputTokens?.toString() ?? '',
         cachePct: w.cachePct?.toString() ?? '0',
         batchPct: w.batchPct?.toString() ?? '0',
+        aiExtracted: true,
         aiConfirmed: false,
         inferredFields: result.inferredFields,
       }
@@ -97,7 +97,10 @@ export function WorkloadForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
-      <section className="rounded-lg border border-line bg-white p-5 sm:p-7" aria-labelledby="extract-heading">
+      <section
+        className="rounded-lg border border-line bg-white p-5 sm:p-7"
+        aria-labelledby="extract-heading"
+      >
         <h2 id="extract-heading" className="font-display text-xl font-bold">
           Describe usage in plain English
         </h2>
@@ -143,7 +146,9 @@ export function WorkloadForm() {
           errors={errors[w.id]}
           show={(f) => submitted || touched.has(`${w.id}.${f}`)}
           canRemove={workloads.length > 1}
-          onChange={(patch) => update(w.id, w.inferredFields.length ? { ...patch, aiConfirmed: false } : patch)}
+          onChange={(patch) =>
+            update(w.id, w.aiExtracted ? { ...patch, aiConfirmed: false } : patch)
+          }
           onBlur={(f) => touch(w.id, f)}
           onRemove={() => remove(w.id)}
           onConfirm={() => update(w.id, { aiConfirmed: true })}
@@ -154,9 +159,7 @@ export function WorkloadForm() {
         <Button type="button" variant="dark" onClick={() => add()}>
           Add another workload
         </Button>
-        <Button type="submit" loading={saving}>
-          {saving ? 'Checking…' : 'Validate and save'}
-        </Button>
+        <Button type="submit">Analyze workloads</Button>
         <p className="text-sm text-ink-soft">Changes are saved in this browser as you type.</p>
       </div>
 

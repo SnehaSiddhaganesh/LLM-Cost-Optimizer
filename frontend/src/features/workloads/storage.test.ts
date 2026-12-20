@@ -7,7 +7,7 @@ describe('workload storage', () => {
     const w = {
       ...createEmptyWorkload(),
       provider: 'google' as const,
-      modelId: 'gemini-2.5-flash',
+      modelId: 'gemini-3.8-flash',
       monthlyRequests: '5000',
     }
     saveWorkloads([w])
@@ -26,17 +26,35 @@ describe('workload storage', () => {
     )
     const [w] = loadWorkloads()
     expect(w.provider).toBe('openai')
-    expect(w.modelId).toBe('gpt-5')
+    expect(w.modelId).toBe('gpt-6.3-astra')
     expect(w.quality).toBe('')
   })
 
   it('repairs duplicate ids so workload rows have stable React keys', () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([createEmptyWorkload(), createEmptyWorkload()]))
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([createEmptyWorkload(), createEmptyWorkload()]),
+    )
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!)
     saved[1].id = saved[0].id
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
 
     const workloads = loadWorkloads()
     expect(workloads[0].id).not.toBe(workloads[1].id)
+  })
+
+  it('preserves unconfirmed AI origin even when no fields were inferred', () => {
+    const extracted = {
+      ...createEmptyWorkload(),
+      aiExtracted: true,
+      aiConfirmed: false,
+      inferredFields: [],
+    }
+    saveWorkloads([extracted])
+    expect(loadWorkloads()[0]).toMatchObject({
+      aiExtracted: true,
+      aiConfirmed: false,
+      inferredFields: [],
+    })
   })
 })

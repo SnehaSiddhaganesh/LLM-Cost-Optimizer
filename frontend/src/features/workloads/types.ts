@@ -63,6 +63,7 @@ export interface WorkloadFormValues {
   outputTokens: string
   cachePct: string
   batchPct: string
+  aiExtracted: boolean
   aiConfirmed: boolean
   inferredFields: WorkloadField[]
 }

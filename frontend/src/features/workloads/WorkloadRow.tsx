@@ -89,9 +89,9 @@ export function WorkloadRow({
   return (
     <fieldset
       className="rounded-lg border border-line bg-white p-5 sm:p-7"
-      data-ai-unconfirmed={values.inferredFields.length > 0 && !values.aiConfirmed ? 'true' : undefined}
+      data-ai-unconfirmed={values.aiExtracted && !values.aiConfirmed ? 'true' : undefined}
     >
-      {values.inferredFields.length > 0 && (
+      {values.aiExtracted && (
         <div
           className={
             values.aiConfirmed
@@ -99,24 +99,28 @@ export function WorkloadRow({
               : 'mt-1 rounded-md border border-marigold bg-[#fffdf3] p-3 text-sm'
           }
         >
-          <strong>{values.aiConfirmed ? 'Confirmed AI extraction:' : 'AI-extracted values:'}</strong>{' '}
-          {values.inferredFields
-            .map((field) => {
-              const labels: Partial<Record<WorkloadField, string>> = {
-                provider: 'Provider',
-                modelId: 'Model',
-                monthlyRequests: 'Monthly requests',
-                inputTokens: 'Input tokens',
-                outputTokens: 'Output tokens',
-                taskType: 'Task type',
-                quality: 'Quality',
-                cachePct: 'Repeated prefix',
-                batchPct: 'Batch eligible',
-              }
-              return labels[field]
-            })
-            .filter(Boolean)
-            .join(', ')}
+          <strong>
+            {values.aiConfirmed ? 'Confirmed AI extraction:' : 'AI-extracted values:'}
+          </strong>{' '}
+          {values.inferredFields.length > 0
+            ? values.inferredFields
+                .map((field) => {
+                  const labels: Partial<Record<WorkloadField, string>> = {
+                    provider: 'Provider',
+                    modelId: 'Model',
+                    monthlyRequests: 'Monthly requests',
+                    inputTokens: 'Input tokens',
+                    outputTokens: 'Output tokens',
+                    taskType: 'Task type',
+                    quality: 'Quality',
+                    cachePct: 'Repeated prefix',
+                    batchPct: 'Batch eligible',
+                  }
+                  return labels[field]
+                })
+                .filter(Boolean)
+                .join(', ')
+            : 'No values were inferred; review the extracted fields'}
           {!values.aiConfirmed && ' Review and confirm these values before saving.'}
           {!values.aiConfirmed && (
             <button

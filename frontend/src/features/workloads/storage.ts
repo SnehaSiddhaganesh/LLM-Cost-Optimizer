@@ -28,6 +28,7 @@ export function createEmptyWorkload(): WorkloadFormValues {
     outputTokens: '',
     cachePct: '0',
     batchPct: '0',
+    aiExtracted: false,
     aiConfirmed: false,
     inferredFields: [],
   }
@@ -64,6 +65,8 @@ function sanitize(raw: unknown): WorkloadFormValues {
     outputTokens: str(r.outputTokens),
     cachePct: str(r.cachePct) || '0',
     batchPct: str(r.batchPct) || '0',
+    aiExtracted:
+      r.aiExtracted === true || (Array.isArray(r.inferredFields) && r.inferredFields.length > 0),
     aiConfirmed: r.aiConfirmed === true,
     inferredFields: Array.isArray(r.inferredFields)
       ? r.inferredFields.filter((field): field is WorkloadField =>
