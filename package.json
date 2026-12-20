@@ -11,7 +11,8 @@
     "format": "npm run format --prefix backend && npm run format --prefix frontend",
     "format:check": "npm run format:check --prefix backend && npm run format:check --prefix frontend",
     "typecheck": "npm run typecheck --prefix backend && npm run typecheck --prefix frontend",
-    "test": "npm test --prefix backend && npm test --prefix frontend"
+    "test": "npm test --prefix backend && npm test --prefix frontend",
+    "test:ci": "npm run typecheck && npm test"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

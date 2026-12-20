@@ -4,6 +4,7 @@ import { HomePage } from '@/pages/HomePage'
 import { LandingPage } from '@/pages/LandingPage'
 import { WorkloadsPage } from '@/pages/WorkloadsPage'
 import { ResultsPage } from '@/pages/ResultsPage'
+import { SavedReportPage } from '@/pages/SavedReportPage'
 
 export default function App() {
   return (
@@ -11,6 +12,7 @@ export default function App() {
       <Route index element={<LandingPage />} />
       <Route path="workloads" element={<WorkloadsPage />} />
       <Route path="results" element={<ResultsPage />} />
+      <Route path="reports/:publicId" element={<SavedReportPage />} />
       <Route element={<AppLayout />}>
         <Route path="status" element={<HomePage />} />
       </Route>

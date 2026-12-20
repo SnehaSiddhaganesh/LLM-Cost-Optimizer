@@ -3,10 +3,18 @@ import { z } from 'zod'
 export const workloadCalculationSchema = z.object({
   id: z.string().optional(),
   provider: z.enum(['openai', 'anthropic', 'google', 'mistral', 'deepseek', 'open-weight']),
-  modelId: z.string().trim().min(1),
-  monthlyRequests: z.number().int().positive(),
-  inputTokens: z.number().int().positive(),
-  outputTokens: z.number().int().positive(),
+  modelId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(120)
+    .refine(
+      (modelId) => !modelId.includes('@'),
+      'Model identifiers cannot contain email addresses.',
+    ),
+  monthlyRequests: z.number().int().positive().max(100_000_000),
+  inputTokens: z.number().int().positive().max(1_000_000),
+  outputTokens: z.number().int().positive().max(1_000_000),
   taskType: z.enum(['chat', 'extraction', 'summarisation', 'code', 'rag', 'agentic']),
   quality: z.enum(['frontier', 'good-enough', 'cheapest']),
   cachePct: z.number().min(0).max(100),

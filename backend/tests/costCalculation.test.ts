@@ -17,6 +17,35 @@ const workload = (overrides: Partial<WorkloadCalculationInput> = {}): WorkloadCa
 })
 
 describe('calculateWorkloadCost', () => {
+  it('calculates the current monthly provider/model cost', () => {
+    expect(calculateWorkloadCost(workload()).currentMonthlyCost).toBe(2000)
+  })
+
+  it('recommends a lower-cost model that meets the quality floor', () => {
+    const result = calculateWorkloadCost(workload())
+
+    expect(result.recommendedModel?.modelId).toBe('gpt-6.2-sol')
+    expect(result.recommendedModelMonthlyCost).toBe(500)
+    expect(result.leverSavings.modelDowngrade).toBe(1500)
+  })
+
+  it('calculates prompt caching savings from eligible uncached input', () => {
+    const result = calculateWorkloadCost(workload({ batchPct: 20 }))
+
+    expect(result.leverSavings.promptCaching).toBeCloseTo(60.8, 6)
+  })
+
+  it('calculates batch pricing savings independently', () => {
+    const result = calculateWorkloadCost(workload({ cachePct: 0 }))
+
+    expect(result.leverSavings.batchPricing).toBeCloseTo(50, 6)
+  })
+
+  it('calculates annual savings as twelve times monthly savings', () => {
+    const result = calculateWorkloadCost(workload())
+    expect(result.annualSavings).toBeCloseTo((result.monthlySavings ?? 0) * 12, 5)
+  })
+
   it('calculates list cost and applies every supported lever once', () => {
     const result = calculateWorkloadCost(workload())
     expect(result.currentMonthlyCost).toBe(2000)
@@ -89,10 +118,5 @@ describe('calculateWorkloadCost', () => {
     const result = calculateWorkloadCost(workload())
     const savings = Object.values(result.leverSavings).reduce((sum, value) => sum + value, 0)
     expect(result.currentMonthlyCost! - result.optimizedMonthlyCost!).toBeCloseTo(savings, 5)
-  })
-
-  it('reports annual savings as twelve times monthly savings', () => {
-    const result = calculateWorkloadCost(workload())
-    expect(result.annualSavings).toBeCloseTo((result.monthlySavings ?? 0) * 12, 5)
   })
 })

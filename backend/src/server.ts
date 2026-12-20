@@ -4,7 +4,14 @@ import { env } from './config/env.js'
 const app = createApp()
 
 const server = app.listen(env.PORT, () => {
-  console.log(`API listening on http://localhost:${env.PORT} (${env.NODE_ENV})`)
+  console.log(
+    JSON.stringify({
+      level: 'info',
+      event: 'server_listening',
+      port: env.PORT,
+      environment: env.NODE_ENV,
+    }),
+  )
 })
 
 function shutdown(signal: string) {

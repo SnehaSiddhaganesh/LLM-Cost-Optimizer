@@ -1,6 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import { afterEach, vi } from 'vitest'
 import { ResultsDashboard } from './ResultsDashboard'
+import * as costCalculationService from '@/services/costCalculationService'
 import type { CostCalculationResponse } from '@/services/costCalculationService'
 import type { WorkloadInput } from '@/features/workloads/types'
 
@@ -21,6 +23,8 @@ const workloads: WorkloadInput[] = [
 
 const calculation: CostCalculationResponse = {
   pricingVersion: '2026-12-19',
+  reportId: '123e4567-e89b-42d3-a456-426614174000',
+  shareUrl: 'https://api.example.test/api/reports/123e4567-e89b-42d3-a456-426614174000/share',
   results: [
     {
       workloadId: 'support',
@@ -96,6 +100,7 @@ const calculation: CostCalculationResponse = {
 
 describe('ResultsDashboard', () => {
   beforeEach(() => localStorage.clear())
+  afterEach(() => vi.restoreAllMocks())
 
   it('shows headline totals, Meterline opportunity, and model comparison', () => {
     render(
@@ -140,5 +145,56 @@ describe('ResultsDashboard', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Watch for price drops' }))
     expect(screen.getByText(/does not send email or push notifications/)).toBeInTheDocument()
+  })
+
+  it('saves the report with lead fields and shows its link after success', async () => {
+    const saveReport = vi
+      .spyOn(costCalculationService, 'saveReport')
+      .mockResolvedValue({ reportUrl: 'https://example.test/reports/a-token', emailSent: true })
+
+    render(
+      <MemoryRouter>
+        <ResultsDashboard workloads={workloads} calculation={calculation} />
+      </MemoryRouter>,
+    )
+
+    fireEvent.change(screen.getByLabelText(/Email/), { target: { value: 'person@example.com' } })
+    fireEvent.change(screen.getByLabelText(/Company name/), {
+      target: { value: 'Example Inc.' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Email me this report' }))
+
+    await waitFor(() => expect(saveReport).toHaveBeenCalled())
+    expect(saveReport).toHaveBeenCalledWith(
+      expect.objectContaining({
+        publicId: calculation.reportId,
+        email: 'person@example.com',
+        companyName: 'Example Inc.',
+      }),
+    )
+    expect(await screen.findByText(/Report saved\. Check your inbox/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'https://example.test/reports/a-token' }),
+    ).toHaveAttribute('href', 'https://example.test/reports/a-token')
+  })
+
+  it('copies the public link and displays usage volumes in the report', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+
+    render(
+      <MemoryRouter>
+        <ResultsDashboard workloads={workloads} calculation={calculation} />
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(calculation.shareUrl))
+    expect(await screen.findByText('Link copied.')).toBeInTheDocument()
+    expect(screen.getByText('Monthly requests')).toBeInTheDocument()
+    expect(screen.getByText('100,000')).toBeInTheDocument()
   })
 })

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Logo } from '@/features/landing/Logo'
@@ -15,6 +16,7 @@ import type {
   ModelOptionComparison,
   WorkloadCostResult,
 } from '@/services/costCalculationService'
+import { saveReport } from '@/services/costCalculationService'
 
 const PRICE_WATCH_KEY = 'llm-cost-optimizer:price-watch:v1'
 const SavingsChart = lazy(() =>
@@ -30,6 +32,7 @@ interface PriceSnapshot {
 interface Props {
   workloads: WorkloadInput[]
   calculation: CostCalculationResponse
+  allowSave?: boolean
 }
 
 const modelName = (provider: string, modelId: string) =>
@@ -152,6 +155,21 @@ function WorkloadCard({ input, result }: { input: WorkloadInput; result: Workloa
         </div>
       </div>
 
+      <dl className="grid gap-px border-t border-line bg-line sm:grid-cols-3">
+        <div className="bg-white p-4 sm:px-7">
+          <dt className="text-xs text-ink-soft">Monthly requests</dt>
+          <dd className="mt-1 font-semibold tabular-nums">{formatNumber(input.monthlyRequests)}</dd>
+        </div>
+        <div className="bg-white p-4 sm:px-7">
+          <dt className="text-xs text-ink-soft">Input tokens per request</dt>
+          <dd className="mt-1 font-semibold tabular-nums">{formatNumber(input.inputTokens)}</dd>
+        </div>
+        <div className="bg-white p-4 sm:px-7">
+          <dt className="text-xs text-ink-soft">Output tokens per request</dt>
+          <dd className="mt-1 font-semibold tabular-nums">{formatNumber(input.outputTokens)}</dd>
+        </div>
+      </dl>
+
       <div className="border-t border-line bg-paper/60 px-5 py-4 sm:px-7">
         <p className="text-sm leading-relaxed">
           <span className="font-semibold">Recommendation: </span>
@@ -215,7 +233,7 @@ function WorkloadCard({ input, result }: { input: WorkloadInput; result: Workloa
   )
 }
 
-export function ResultsDashboard({ workloads, calculation }: Props) {
+export function ResultsDashboard({ workloads, calculation, allowSave = true }: Props) {
   const resultsById = useMemo(
     () => new Map(calculation.results.map((result) => [result.workloadId, result])),
     [calculation.results],
@@ -273,6 +291,19 @@ export function ResultsDashboard({ workloads, calculation }: Props) {
   const canIntroduceMeterline = allAvailable && totals.monthlySavings > 1000
   const lowSavings = allAvailable && totals.monthlySavings < 50
   const [watchMessage, setWatchMessage] = useState<string | null>(null)
+  const [lead, setLead] = useState({
+    email: '',
+    companyName: '',
+    jobRole: '',
+    spendingBand: '',
+  })
+  const [saveState, setSaveState] = useState<
+    | { status: 'idle' }
+    | { status: 'saving' }
+    | { status: 'saved'; reportUrl: string; emailSent: boolean }
+    | { status: 'error'; message: string }
+  >({ status: 'idle' })
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle')
   const [watching, setWatching] = useState(() => Boolean(readPriceSnapshot()))
   const [priceDrop, setPriceDrop] = useState(() =>
     findPriceDrop(readPriceSnapshot(), calculation.results),
@@ -311,6 +342,35 @@ export function ResultsDashboard({ workloads, calculation }: Props) {
     }
   }
 
+  const submitReport = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setSaveState({ status: 'saving' })
+    try {
+      const saved = await saveReport({
+        publicId: calculation.reportId,
+        ...lead,
+        spendingBand: lead.spendingBand || undefined,
+        website: new FormData(event.currentTarget).get('website')?.toString(),
+      })
+      setSaveState({ status: 'saved', ...saved })
+    } catch (error) {
+      setSaveState({
+        status: 'error',
+        message:
+          error instanceof Error ? error.message : 'Unable to save your report. Please try again.',
+      })
+    }
+  }
+
+  const copyShareUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(calculation.shareUrl)
+      setCopyState('copied')
+    } catch {
+      setCopyState('error')
+    }
+  }
+
   return (
     <div className="min-h-screen bg-paper pb-16">
       <header className="border-b border-line bg-white">
@@ -342,6 +402,31 @@ export function ResultsDashboard({ workloads, calculation }: Props) {
               <span className="font-semibold text-white">{calculation.pricingVersion}</span>.
             </p>
           </div>
+        </section>
+
+        <section className="mt-5 flex flex-col gap-3 rounded-xl border border-line bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="min-w-0">
+            <h2 className="font-semibold">Share this report</h2>
+            <a
+              href={calculation.shareUrl}
+              className="mt-1 block break-all text-sm text-ink-soft underline"
+            >
+              {calculation.shareUrl}
+            </a>
+            {copyState === 'copied' && (
+              <p role="status" className="mt-1 text-sm text-mint">
+                Link copied.
+              </p>
+            )}
+            {copyState === 'error' && (
+              <p role="alert" className="mt-1 text-sm text-red-700">
+                Could not copy the link. Select and copy the URL above.
+              </p>
+            )}
+          </div>
+          <Button type="button" size="sm" variant="dark" onClick={copyShareUrl}>
+            Copy link
+          </Button>
         </section>
 
         <section
@@ -540,6 +625,122 @@ export function ResultsDashboard({ workloads, calculation }: Props) {
             })}
           </div>
         </section>
+
+        {allowSave && (
+          <section className="mt-10 rounded-xl border border-line bg-white p-5 shadow-sm sm:p-7">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-soft">
+                Keep your results
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-bold">Email me this report</h2>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                This report is already saved with its own public link. Email the link to yourself;
+                your contact details are kept separate and are not shown on the report page.
+              </p>
+            </div>
+            {saveState.status === 'saved' ? (
+              <div
+                role={saveState.emailSent ? 'status' : 'alert'}
+                className={`mt-5 rounded-lg border p-4 text-sm ${
+                  saveState.emailSent
+                    ? 'border-mint/30 bg-mint/5 text-ink'
+                    : 'border-amber-300 bg-amber-50 text-amber-950'
+                }`}
+              >
+                <p className="font-semibold">
+                  {saveState.emailSent
+                    ? 'Report saved. Check your inbox for the link.'
+                    : 'Report saved, but we could not send the email.'}
+                </p>
+                <a
+                  href={saveState.reportUrl}
+                  className="mt-2 inline-block break-all font-medium underline"
+                >
+                  {saveState.reportUrl}
+                </a>
+              </div>
+            ) : (
+              <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={submitReport}>
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-[10000px] size-px overflow-hidden"
+                >
+                  <label htmlFor="lead-website">Leave this field empty</label>
+                  <input id="lead-website" name="website" tabIndex={-1} autoComplete="off" />
+                </div>
+                <div>
+                  <label htmlFor="lead-email" className="mb-1.5 block text-sm font-medium">
+                    Email <span aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="lead-email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    maxLength={254}
+                    value={lead.email}
+                    onChange={(event) => setLead({ ...lead, email: event.target.value })}
+                    className="h-11 w-full rounded-md border border-line px-3 text-sm focus:border-ink focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lead-company" className="mb-1.5 block text-sm font-medium">
+                    Company name <span className="text-ink-soft">(optional)</span>
+                  </label>
+                  <input
+                    id="lead-company"
+                    autoComplete="organization"
+                    maxLength={120}
+                    value={lead.companyName}
+                    onChange={(event) => setLead({ ...lead, companyName: event.target.value })}
+                    className="h-11 w-full rounded-md border border-line px-3 text-sm focus:border-ink focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lead-role" className="mb-1.5 block text-sm font-medium">
+                    Job role <span className="text-ink-soft">(optional)</span>
+                  </label>
+                  <input
+                    id="lead-role"
+                    autoComplete="organization-title"
+                    maxLength={120}
+                    value={lead.jobRole}
+                    onChange={(event) => setLead({ ...lead, jobRole: event.target.value })}
+                    className="h-11 w-full rounded-md border border-line px-3 text-sm focus:border-ink focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lead-spend" className="mb-1.5 block text-sm font-medium">
+                    Monthly LLM spending <span className="text-ink-soft">(optional)</span>
+                  </label>
+                  <select
+                    id="lead-spend"
+                    value={lead.spendingBand}
+                    onChange={(event) => setLead({ ...lead, spendingBand: event.target.value })}
+                    className="h-11 w-full rounded-md border border-line bg-white px-3 text-sm focus:border-ink focus:outline-none"
+                  >
+                    <option value="">Select a range</option>
+                    <option value="under-1k">Under $1,000</option>
+                    <option value="1k-10k">$1,000–$10,000</option>
+                    <option value="10k-50k">$10,000–$50,000</option>
+                    <option value="50k-100k">$50,000–$100,000</option>
+                    <option value="over-100k">Over $100,000</option>
+                  </select>
+                </div>
+                <div className="sm:col-span-2">
+                  <Button type="submit" loading={saveState.status === 'saving'}>
+                    {saveState.status === 'saving' ? 'Sending report…' : 'Email me this report'}
+                  </Button>
+                  {saveState.status === 'error' && (
+                    <p role="alert" className="mt-3 text-sm text-red-700">
+                      {saveState.message}
+                    </p>
+                  )}
+                </div>
+              </form>
+            )}
+          </section>
+        )}
       </main>
     </div>
   )

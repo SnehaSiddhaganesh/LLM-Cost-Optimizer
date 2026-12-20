@@ -52,11 +52,51 @@ export interface WorkloadCostResult {
 export interface CostCalculationResponse {
   pricingVersion: string
   results: WorkloadCostResult[]
+  reportId: string
+  shareUrl: string
 }
 
-export function calculateWorkloads(workloads: WorkloadInput[]): Promise<CostCalculationResponse> {
-  return apiRequest<CostCalculationResponse>('/api/workloads/calculate', {
+export interface GeneratedReportResponse extends CostCalculationResponse {
+  workloads: WorkloadInput[]
+}
+
+export interface SaveReportInput {
+  publicId: string
+  email: string
+  companyName?: string
+  jobRole?: string
+  spendingBand?: string
+  website?: string
+}
+
+export interface SaveReportResponse {
+  reportUrl: string
+  emailSent: boolean
+}
+
+export interface SavedReportResponse {
+  report: {
+    workloads: WorkloadInput[]
+    calculation: CostCalculationResponse
+  }
+  createdAt: string
+  shareUrl: string
+}
+
+export function calculateWorkloads(workloads: WorkloadInput[]): Promise<GeneratedReportResponse> {
+  return apiRequest<GeneratedReportResponse>('/api/workloads/calculate', {
     method: 'POST',
     body: JSON.stringify({ workloads }),
   })
+}
+
+export function saveReport(input: SaveReportInput): Promise<SaveReportResponse> {
+  return apiRequest<SaveReportResponse>('/api/reports', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+}
+
+export function getSavedReport(publicId: string): Promise<SavedReportResponse> {
+  return apiRequest<SavedReportResponse>(`/api/reports/${encodeURIComponent(publicId)}`)
 }

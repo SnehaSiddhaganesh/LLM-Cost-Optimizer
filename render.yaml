@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: llm-cost-optimizer-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.15.0
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: AI_DAILY_SPEND_CAP_USD
+        value: "5"
+      - key: AI_INPUT_COST_PER_1K_USD
+        value: "0.0003"
+      - key: AI_OUTPUT_COST_PER_1K_USD
+        value: "0.0025"
+      - key: AI_DESCRIPTION_MAX_LENGTH
+        value: "4000"
+      - key: AI_REQUESTS_PER_MINUTE
+        value: "10"
+      - key: LEAD_REQUESTS_PER_HOUR
+        value: "5"
+      - key: REPORT_CREATIONS_PER_HOUR
+        value: "20"
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: CORS_ORIGIN
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: API_PUBLIC_URL
+        sync: false

@@ -36,6 +36,13 @@ describe('validateWorkload', () => {
     expect(validateWorkload({ ...valid(), batchPct: 'abc' }).batchPct).toBeDefined()
   })
 
+  it('rejects zero monthly requests', () => {
+    const workload = { ...valid(), monthlyRequests: '0' }
+
+    expect(validateWorkload(workload).monthlyRequests).toMatch(/between/)
+    expect(toWorkloadInput(workload)).toBeNull()
+  })
+
   it('rejects a model from a different provider', () => {
     expect(validateWorkload({ ...valid(), modelId: 'llama-8b' }).modelId).toBeDefined()
     expect(toWorkloadInput({ ...valid(), modelId: 'llama-8b' })).toBeNull()

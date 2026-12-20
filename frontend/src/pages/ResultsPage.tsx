@@ -41,7 +41,7 @@ export function ResultsPage() {
         .filter((value): value is WorkloadInput => value !== null)
       try {
         const calculation = await calculateWorkloads(inputs)
-        if (active) setState({ status: 'ready', workloads: inputs, calculation })
+        if (active) setState({ status: 'ready', workloads: calculation.workloads, calculation })
       } catch (error) {
         if (!active) return
         setState({
