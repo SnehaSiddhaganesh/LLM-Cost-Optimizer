@@ -159,8 +159,8 @@ npm run test:watch --prefix frontend
 - Result: backend and frontend lint passed.
 - Command: `npm run build`
 - Result: backend and frontend production builds passed.
-- GitHub Actions: run `50744838261` concluded `success` for published commit `1b8d37b` on 2026-12-21.
+- GitHub Actions: run [50820077602](https://github.com/SnehaSiddhaganesh/LLM-Cost-Optimizer/actions/runs/50820077602) concluded `success` for commit `56cb7c6` on Node 24.
 
-The local checks above ran on Node `22.16.0`; package manifests require Node `>=24.15.0 <25`. They confirm the commands passed on this machine, but do not replace verification on the declared runtime. The recorded Actions success is for the previously published `1b8d37b` commit, not the current worktree.
+The local checks above ran on Node `22.16.0`; package manifests require Node `>=24.15.0 <25`. The successful Actions run for `56cb7c6` also verifies the pushed changes on the workflow's Node 24 runtime.
 
 These are repository/runtime verification facts. They are not a claim about a live deployed environment.

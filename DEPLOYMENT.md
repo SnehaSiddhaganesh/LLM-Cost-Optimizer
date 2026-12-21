@@ -4,16 +4,16 @@
 
 **No public deployment has been verified.** This repository does not contain a verified Vercel frontend URL, Render API URL, or Supabase project connection. The Vercel and Render configuration files are templates; they do not prove that a provider project exists or that a deployment succeeded.
 
-| Resource         | Target                | Current verified value                                                                                                                                                              |
-| ---------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend         | Vercel                | Not deployed / URL unavailable                                                                                                                                                      |
-| Backend          | Render                | Not deployed / URL unavailable                                                                                                                                                      |
-| API health check | Render `/api/health`  | Not publicly reachable / no live response verified                                                                                                                                  |
-| Database         | Supabase              | No production connection verified; migrations not confirmed applied                                                                                                                 |
-| AI extraction    | Gemini                | No live API key or provider call verified                                                                                                                                           |
-| Email            | Resend                | No live API key, sender-domain verification, or delivery verified                                                                                                                   |
-| Lighthouse       | Public HTTPS frontend | Not run; no live frontend URL                                                                                                                                                       |
-| GitHub Actions   | GitHub                | Run [50744838261](https://github.com/SnehaSiddhaganesh/LLM-Cost-Optimizer/actions/runs/50744838261) passed for published commit `1b8d37b`; current worktree changes are not covered |
+| Resource         | Target                | Current verified value                                                                                                          |
+| ---------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend         | Vercel                | Not deployed / URL unavailable                                                                                                  |
+| Backend          | Render                | Not deployed / URL unavailable                                                                                                  |
+| API health check | Render `/api/health`  | Not publicly reachable / no live response verified                                                                              |
+| Database         | Supabase              | No production connection verified; migrations not confirmed applied                                                             |
+| AI extraction    | Gemini                | No live API key or provider call verified                                                                                       |
+| Email            | Resend                | No live API key, sender-domain verification, or delivery verified                                                               |
+| Lighthouse       | Public HTTPS frontend | Not run; no live frontend URL                                                                                                   |
+| GitHub Actions   | GitHub                | Run [50820077602](https://github.com/SnehaSiddhaganesh/LLM-Cost-Optimizer/actions/runs/50820077602) passed for commit `56cb7c6` |
 
 No secrets or deployment URLs are documented here unless they have been independently verified.
 
@@ -79,5 +79,5 @@ See the environment-variable table and Supabase migration instructions in [READM
 - Open-weight entries have no single official hosted-inference price and intentionally return unavailable cost values.
 - Model tiers and quality floors are application heuristics; no task-specific benchmark results are present.
 - The repository's 68 automated tests mock external services. They do not prove production database or provider integration.
-- Local quality checks passed on Node 22.16.0, while the project declares Node 24.15 or later in the 24.x line. Validate again on the declared runtime.
+- Local quality checks ran on Node 22.16.0; GitHub Actions also passed the pushed commit on the configured Node 24 runtime.
 - The Git history currently contains commits on four dates: 2026-12-18, 2026-12-19, 2026-12-20, and 2026-12-21. A fifth distinct commit date must come from genuine future work; do not backdate or create an empty commit to satisfy the requirement.
