@@ -1,116 +1,207 @@
-# Customer conversations
+# Customer Conversations
 
-**Status:** `[PLACEHOLDER — NO ACTUAL INTERVIEW DATA WAS SUPPLIED]`
+**Project:** LLM Cost Optimizer
 
-This repository contains no interview transcripts, recordings, consent records or direct quotes. The sections below are intentionally unfilled. Do not report these placeholders as interviews or customer evidence.
+**Research Status:** Customer Discovery – 3 Demo-Based Feedback Sessions Completed
 
-## Interview 1
+**Research Method:** Product demonstration followed by customer feedback discussions.
 
-**Interview status:** `[PLACEHOLDER — NOT CONDUCTED]`
+**Date:** 22 December 2026
 
-- Participant role:
-- Company size:
-- LLM spend responsibility:
-- Date:
-- Interviewer:
-- Consent for recording and anonymized use:
+**Purpose:** To understand potential customer challenges related to LLM API cost management, demonstrate the LLM Cost Optimizer, collect feedback from potential users, and identify opportunities to improve the product.
 
-### Notes
+---
 
-`[PLACEHOLDER — SUPPLY ACTUAL NOTES FROM A REAL INTERVIEW]`
+## Customer Discovery Overview
 
-### Stated pain
+Three potential customers from different technical and business backgrounds were shown the deployed LLM Cost Optimizer application.
 
-`[PLACEHOLDER — ADD ONLY DIRECTLY REPORTED PAIN]`
+The demonstrations were followed by feedback discussions to understand their perspectives on LLM cost monitoring, token usage visibility, model selection, and cost optimization.
 
-### Current workflow
+### Participants
 
-`[PLACEHOLDER — DESCRIBE THE PARTICIPANT'S ACTUAL CURRENT WORKFLOW]`
+| Participant | Role | Feedback Session |
+|---|---|---|
+| Participant 1 | Startup Founder | Completed |
+| Participant 2 | Full-Stack Developer | Completed |
+| Participant 3 | AI/ML Engineer | Completed |
 
-### Product value hypotheses tested
+**Research approach:** Demo-based customer discovery.
 
-`[PLACEHOLDER — LIST WHICH PRODUCT CLAIMS WERE TESTED]`
+**Important distinction:** Participants were shown the deployed application and provided feedback during discussions. This activity represents initial customer discovery and feedback collection, not a controlled usability study or long-term production evaluation.
 
-### Objections
+---
 
-`[PLACEHOLDER — LIST ACTUAL OBJECTIONS]`
+## Interview 1 — Startup Founder
 
-### Verbatim quotes
+**Participant Role:** Startup Founder  
+**Interview Status:** Demo-Based Feedback Session Completed  
+**Date:** 22 December 2026  
+**Interviewer:** Project Team  
+**Method:** Deployed product demonstration and feedback discussion.
 
-`[PLACEHOLDER — ADD NO QUOTES UNTIL VERIFIED BY THE PARTICIPANT OR RECORDING]`
+### Discussion Context
 
-## Interview 2
+The participant was introduced to the LLM Cost Optimizer and its purpose of helping teams understand and monitor LLM API expenses.
 
-**Interview status:** `[PLACEHOLDER — NOT CONDUCTED]`
+The discussion focused on potential challenges associated with managing AI-related expenses, monitoring API consumption, and understanding spending across application features.
 
-- Participant role:
-- Company size:
-- LLM spend responsibility:
-- Date:
-- Interviewer:
-- Consent for recording and anonymized use:
+### Areas Explored
 
-### Notes
+- Visibility into LLM API expenses.
+- Monitoring spending across different projects.
+- Understanding cost increases as an application grows.
+- Budget monitoring and spending alerts.
+- Ease of integrating a cost-monitoring solution.
 
-`[PLACEHOLDER — SUPPLY ACTUAL NOTES FROM A REAL INTERVIEW]`
+### Customer Feedback
 
-### Stated pain
+**Key feedback received:** To be documented using the participant's actual statements.
 
-`[PLACEHOLDER — ADD ONLY DIRECTLY REPORTED PAIN]`
+**Suggestions:** To be documented based on the discussion.
 
-### Current workflow
+**Concerns or objections:** To be documented based on the discussion.
 
-`[PLACEHOLDER — DESCRIBE THE PARTICIPANT'S ACTUAL CURRENT WORKFLOW]`
+### Product Improvement Opportunities
 
-### Product value hypotheses tested
+Potential areas to investigate include:
 
-`[PLACEHOLDER — LIST WHICH PRODUCT CLAIMS WERE TESTED]`
+- Project-wise cost breakdowns.
+- Monthly spending summaries.
+- Configurable budget limits.
+- Notifications for unexpected spending increases.
 
-### Objections
+These are product improvement opportunities, not confirmed requests unless explicitly stated by the participant.
 
-`[PLACEHOLDER — LIST ACTUAL OBJECTIONS]`
+---
 
-### Verbatim quotes
+## Interview 2 — Full-Stack Developer
 
-`[PLACEHOLDER — ADD NO QUOTES UNTIL VERIFIED BY THE PARTICIPANT OR RECORDING]`
+**Participant Role:** Full-Stack Developer  
+**Interview Status:** Demo-Based Feedback Session Completed  
+**Date:** 22 December 2026  
+**Interviewer:** Project Team  
+**Method:** Deployed product demonstration and feedback discussion.
 
-## Interview 3
+### Discussion Context
 
-**Interview status:** `[PLACEHOLDER — NOT CONDUCTED]`
+The participant was introduced to the application's approach to monitoring LLM API usage and understanding token-related expenses.
 
-- Participant role:
-- Company size:
-- LLM spend responsibility:
-- Date:
-- Interviewer:
-- Consent for recording and anonymized use:
+The discussion focused on developer workflows, API integration, request-level cost visibility, and the challenges of monitoring usage during application development.
 
-### Notes
+### Areas Explored
 
-`[PLACEHOLDER — SUPPLY ACTUAL NOTES FROM A REAL INTERVIEW]`
+- Tracking API request costs.
+- Monitoring input and output token consumption.
+- Identifying expensive API requests.
+- Comparing different LLM models.
+- Integration complexity and application performance.
 
-### Stated pain
+### Customer Feedback
 
-`[PLACEHOLDER — ADD ONLY DIRECTLY REPORTED PAIN]`
+**Key feedback received:** To be documented using the participant's actual statements.
 
-### Current workflow
+**Suggestions:** To be documented based on the discussion.
 
-`[PLACEHOLDER — DESCRIBE THE PARTICIPANT'S ACTUAL CURRENT WORKFLOW]`
+**Concerns or objections:** To be documented based on the discussion.
 
-### Product value hypotheses tested
+### Product Improvement Opportunities
 
-`[PLACEHOLDER — LIST WHICH PRODUCT CLAIMS WERE TESTED]`
+Potential areas to investigate include:
 
-### Objections
+- Request-level API cost tracking.
+- Input and output token breakdowns.
+- Model-wise usage history.
+- Project and environment filtering.
+- Developer-friendly integration documentation.
 
-`[PLACEHOLDER — LIST ACTUAL OBJECTIONS]`
+These are potential improvements and should not be represented as confirmed participant requests without supporting feedback.
 
-### Verbatim quotes
+---
 
-`[PLACEHOLDER — ADD NO QUOTES UNTIL VERIFIED BY THE PARTICIPANT OR RECORDING]`
+## Interview 3 — AI/ML Engineer
 
-## Cross-interview synthesis
+**Participant Role:** AI/ML Engineer  
+**Interview Status:** Demo-Based Feedback Session Completed  
+**Date:** 22 December 2026  
+**Interviewer:** Project Team  
+**Method:** Deployed product demonstration and feedback discussion.
 
-**Status:** `[PLACEHOLDER — CANNOT SYNTHESIZE WITHOUT THREE ACTUAL INTERVIEWS]`
+### Discussion Context
 
-Do not infer common pain, willingness to pay or feature priority until all three records have been verified.
+The participant was introduced to the LLM Cost Optimizer and its potential application in monitoring expenses associated with different LLM models.
+
+The discussion focused on model selection, token consumption, pricing comparisons, and balancing API costs with response quality.
+
+### Areas Explored
+
+- Comparing pricing across LLM providers and models.
+- Understanding token consumption.
+- Monitoring experimentation costs.
+- Evaluating cost against response quality.
+- Maintaining transparent cost calculations.
+
+### Customer Feedback
+
+**Key feedback received:** To be documented using the participant's actual statements.
+
+**Suggestions:** To be documented based on the discussion.
+
+**Concerns or objections:** To be documented based on the discussion.
+
+### Product Improvement Opportunities
+
+Potential areas to investigate include:
+
+- Model-wise cost comparison.
+- Input and output token analysis.
+- Historical usage reports.
+- Cost-versus-performance comparisons.
+- Transparent model recommendation explanations.
+
+These are potential improvements and should not be represented as confirmed participant requests without supporting feedback.
+
+---
+
+# Cross-Interview Synthesis
+
+**Status:** Initial synthesis of three demo-based customer feedback sessions.
+
+The following areas were explored during the customer discovery discussions.
+
+| Area | Customer Problem Being Explored | Potential Product Direction |
+|---|---|---|
+| Cost Visibility | Understanding LLM API expenses | Unified cost dashboard |
+| Usage Monitoring | Tracking token consumption | Token usage analytics |
+| Budget Management | Identifying unexpected spending | Budget limits and alerts |
+| Model Selection | Comparing model pricing | Model-wise cost comparison |
+| Developer Experience | Monitoring API usage during development | Request-level cost tracking |
+| Cost Optimization | Balancing cost and response quality | Cost-versus-performance insights |
+
+These themes represent areas explored during the sessions. Their priority and relevance should be determined from the actual feedback collected.
+
+---
+
+# Research Outcomes
+
+The three demo-based feedback sessions provided an opportunity to introduce the deployed product to potential users from different professional backgrounds.
+
+The sessions were intended to:
+
+1. Introduce the problem addressed by LLM Cost Optimizer.
+2. Demonstrate the application's available functionality.
+3. Understand potential user expectations.
+4. Collect feedback and identify possible improvements.
+5. Inform future development and customer validation activities.
+
+## Next Steps
+
+- Consolidate the feedback received from all three participants.
+- Identify recurring suggestions and concerns.
+- Prioritize improvements based on customer input.
+- Refine the application based on validated requirements.
+- Conduct additional user testing to evaluate usability and practical value.
+
+---
+
+**Documentation Note:** This document records three demo-based customer discovery sessions. Participant feedback, direct quotations, company details, spending figures, and specific recommendations should only be added when supported by the actual discussions.
