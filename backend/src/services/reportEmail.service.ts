@@ -31,7 +31,13 @@ export async function sendReportEmail(to: string, reportUrl: string): Promise<bo
     }
     return true
   } catch (error) {
-    console.error('Report email could not be sent:', error)
+    console.error(
+      JSON.stringify({
+        level: 'error',
+        event: 'report_email_request_failed',
+        errorType: error instanceof Error ? error.name : 'UnknownError',
+      }),
+    )
     return false
   }
 }

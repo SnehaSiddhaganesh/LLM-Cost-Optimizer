@@ -61,3 +61,13 @@ This log documents repository-visible work only. Commit details are the source o
 - **Decision:** Leave explicit placeholders for live URLs, deployment evidence, customer interviews and real customer metrics.
 - **Trade-off:** The assignment evidence is complete where repository evidence exists but not falsely complete in areas that require external work.
 - **Next:** Replace placeholders only with supplied real evidence.
+
+## Entry 7 — 2026-12-21 (production-readiness audit)
+
+- **Goal:** Verify repository behavior, pricing sources, and the available production setup without claiming unavailable external evidence.
+- **Implemented:** Updated the Gemini extraction default from the deprecated `gemini-2.5-flash` endpoint to Google's documented `gemini-3.5-flash-lite` replacement; sanitized email-provider error logging; added a forward migration to lock report RPC search paths; refreshed the pricing snapshot date and added deployment status/setup documentation.
+- **Evidence:** Google's official model/deprecation/pricing pages checked on 2026-12-21; local `npm run test:ci`, `npm run lint`, and `npm run build` passed for the final worktree. GitHub Actions run `50744838261` passed for published commit `1b8d37b`; current worktree changes are not part of that run.
+- **Verified:** 44 backend and 24 frontend tests passed; the repository contains five hosted pricing providers and intentionally unpriced open-weight options; no Credex assignment PDF was found.
+- **Not verified:** No live deployment, production environment variables, Supabase migration application, Gemini request, Resend delivery, public URL, or live Lighthouse audit.
+- **Constraint:** The interview document in the worktree contains simulated content and unverified quotes. No real interview details were available to replace it, so they are not represented as evidence.
+- **Next:** Configure provider accounts and secrets securely, deploy, run live integration/Lighthouse checks, obtain verifiable interview notes and the assignment PDF, then verify the release commit and CI.

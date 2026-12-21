@@ -28,7 +28,7 @@ services:
       - key: REPORT_CREATIONS_PER_HOUR
         value: "20"
       - key: GEMINI_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash-lite
       - key: CORS_ORIGIN
         sync: false
       - key: SUPABASE_URL

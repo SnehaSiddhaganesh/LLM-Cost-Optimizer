@@ -122,3 +122,5 @@ Service-role RPCs perform report creation, lead attachment and AI budget operati
 ## Deployment shape
 
 The frontend is configured for Vercel, the API for Render and data for Supabase. Deployment settings are in `frontend/vercel.json`, `render.yaml` and `.github/workflows/ci.yml`. No live deployment URL was available during authoring.
+
+`GET /api/health` is a process liveness check; it does not prove that Supabase, Gemini, or Resend is reachable. These dependencies require separate authenticated integration checks after deployment. Deployment URLs and the current verification state are recorded in [DEPLOYMENT.md](./DEPLOYMENT.md).

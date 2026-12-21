@@ -36,7 +36,7 @@ const workload = {
 const storedReport = {
   workloads: [workload],
   calculation: {
-    pricingVersion: '2026-12-19',
+    pricingVersion: '2026-12-21',
     reportId: publicId,
     shareUrl: `http://localhost:4000/api/reports/${publicId}/share`,
     results: [{ workloadId: 'support', monthlySavings: 1600 }],

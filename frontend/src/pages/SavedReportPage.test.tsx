@@ -13,7 +13,7 @@ it('opens a saved public report directly without an authenticated session', asyn
     json: async () => ({
       report: {
         workloads: [],
-        calculation: { pricingVersion: '2026-12-19', reportId, shareUrl, results: [] },
+        calculation: { pricingVersion: '2026-12-21', reportId, shareUrl, results: [] },
       },
       createdAt: '2026-12-20T00:00:00.000Z',
       shareUrl,

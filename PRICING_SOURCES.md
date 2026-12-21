@@ -4,9 +4,11 @@
 
 > These provider pages are checked links, not a guarantee of future prices. The app's model catalog is a dated snapshot and must be reviewed before product or sales use.
 
-Pricing configuration version: **2026-12-19**
+Pricing configuration version: **2026-12-21**
 
 Prices are USD per million tokens and are stored in `backend/src/pricing/pricingConfig.ts`. This dated snapshot is not fetched dynamically. Recheck the official sources and update the version before changing any listed price.
+
+The catalog contains five hosted API providers: OpenAI, Anthropic, Google, Mistral, and DeepSeek. The three `open-weight` Llama choices in the frontend are generic model-size labels, not a sixth hosted provider or a single inference service. Their price is unavailable because hosting prices depend on the serving provider; the calculator intentionally does not invent a price or recommendation for them.
 
 | Provider      | Official source                                                                                                                                                                            | Pricing assumptions                                                                                                                                                                                            |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -36,6 +38,12 @@ Every model row below is also linked to its provider source through `sourceUrl` 
 | `mistral-5-nano`        | 0.105 |   0.30 |       0.0125 |        0.0525 / 0.15 | [Mistral](https://docs.mistral.ai/inference/pricing)                  |
 | `deepseek-flash`        |  0.30 |   1.20 |        0.006 |                    — | [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing)         |
 | `deepseek-v4-pro`       |  1.32 |   3.96 |        0.044 |                    — | [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing)         |
+
+All listed input/output and supported cached/batch assumptions were checked against the linked official pricing pages on 2026-12-21. DeepSeek uses peak rates because request-time distribution is not an input; batch pricing is not published for these entries. Tier labels are application heuristics, not provider classifications or benchmark results.
+
+Google's official page lists a scheduled price increase for Gemini 3.8 Flash beginning 2027-01-01. The catalog's current $0.75/$3.75 standard input/output rates are effective through 2026-12-31; update the catalog and pricing version before using it after that date.
+
+The extraction model default is `gemini-3.5-flash-lite`. Google lists `gemini-2.5-flash` as deprecated with a 2026-12-01 shutdown/routing date and recommends this replacement; see the [official deprecation schedule](https://ai.google.dev/gemini-api/docs/deprecations#gemini-2.5-flash-models). The extraction reservation rates remain `$0.0003` input and `$0.0025` output per 1,000 tokens, corresponding to the current standard Gemini 3.5 Flash-Lite prices.
 
 ## Hosted open-weight models
 

@@ -42,14 +42,14 @@ User description:
 
 ## AI generation configuration
 
-| Setting           | Value                                       |
-| ----------------- | ------------------------------------------- |
-| Provider          | Google Gemini                               |
-| Model             | `GEMINI_MODEL`, default `gemini-2.5-flash`  |
-| Response format   | `application/json`                          |
-| Maximum output    | `1024` tokens                               |
-| Request timeout   | `AI_REQUEST_TIMEOUT_MS`, default 20 seconds |
-| Description limit | 10-4000 characters                          |
+| Setting           | Value                                           |
+| ----------------- | ----------------------------------------------- |
+| Provider          | Google Gemini                                   |
+| Model             | `GEMINI_MODEL`, default `gemini-3.5-flash-lite` |
+| Response format   | `application/json`                              |
+| Maximum output    | `1024` tokens                                   |
+| Request timeout   | `AI_REQUEST_TIMEOUT_MS`, default 20 seconds     |
+| Description limit | 10-4000 characters                              |
 
 ## Extraction request schema
 

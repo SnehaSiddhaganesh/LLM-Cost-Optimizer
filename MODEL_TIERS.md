@@ -18,11 +18,13 @@ The app assigns a provider-model row to `small`, `mid` or `flagship` for determi
 
 ## Application catalog tiers
 
-| Tier       | Catalog examples                                                                    | App interpretation                    |
-| ---------- | ----------------------------------------------------------------------------------- | ------------------------------------- |
-| `small`    | GPT-6 Luna, Claude Haiku 4.5, Gemini 3.5 Flash-Lite, Mistral 5 Nano, DeepSeek Flash | Efficient/high-volume candidate       |
-| `mid`      | GPT-6.2 Sol, Claude Sonnet 5.5, Gemini 3.8 Flash, Mistral 5 Flash                   | Balanced everyday workload candidate  |
-| `flagship` | GPT-6.3 Astra, Claude Opus 5.5, Gemini 4 Carbon, Mistral Large 4, DeepSeek V4 Pro   | Stronger/reasoning-oriented candidate |
+| Tier       | Catalog examples                                                                              | App interpretation                    |
+| ---------- | --------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `small`    | GPT-6 Luna, Claude Haiku 4.5, Gemini 3.5 Flash-Lite, Mistral 5 Nano, DeepSeek Flash, Llama 8B | Efficient/high-volume candidate       |
+| `mid`      | GPT-6.2 Sol, Claude Sonnet 5.5, Gemini 3.8 Flash, Mistral 5 Flash, Llama 70B                  | Balanced everyday workload candidate  |
+| `flagship` | GPT-6.3 Astra, Claude Opus 5.5, Gemini 4 Carbon, Mistral Large 4, DeepSeek V4 Pro, Llama 405B | Stronger/reasoning-oriented candidate |
+
+The Llama tier labels correspond to generic UI names only (`llama-8b`, `llama-70b`, `llama-405b`); they do not identify a specific release, hosted provider, measured quality, or price. The calculator reports their cost as unavailable.
 
 ## Quality-floor rules
 

@@ -22,7 +22,7 @@ const workloads: WorkloadInput[] = [
 ]
 
 const calculation: CostCalculationResponse = {
-  pricingVersion: '2026-12-19',
+  pricingVersion: '2026-12-21',
   reportId: '123e4567-e89b-42d3-a456-426614174000',
   shareUrl: 'https://api.example.test/api/reports/123e4567-e89b-42d3-a456-426614174000/share',
   results: [

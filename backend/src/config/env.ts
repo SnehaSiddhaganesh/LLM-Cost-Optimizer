@@ -53,7 +53,7 @@ export const envSchema = z
     LEAD_REQUESTS_PER_HOUR: z.coerce.number().int().positive().default(5),
     REPORT_CREATIONS_PER_HOUR: z.coerce.number().int().positive().default(20),
     GEMINI_API_KEY: z.string().trim().min(1).optional(),
-    GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
+    GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
     AI_DESCRIPTION_MAX_LENGTH: z.coerce.number().int().min(10).max(4000).default(4000),
     AI_REQUESTS_PER_MINUTE: z.coerce.number().int().positive().default(10),
     AI_DAILY_SPEND_CAP_USD: z.coerce.number().positive().max(5).default(5),

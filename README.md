@@ -19,6 +19,7 @@ A full-stack web app that helps teams understand, compare and reduce their LLM A
 - [Customer conversations](./CUSTOMER_CONVERSATIONS.md)
 - [Landing copy](./LANDING_COPY.md)
 - [Metrics](./METRICS.md)
+- [Deployment setup and verified status](./DEPLOYMENT.md)
 
 ## Tech stack
 
@@ -69,7 +70,7 @@ llm-cost-optimizer/
 - npm 10+
 - A [Supabase](https://supabase.com) project for saving public reports
 - A [Resend](https://resend.com) account and verified sending domain for saved report email
-- A [Gemini API key](https://aistudio.google.com/apikey) (optional for now)
+- A [Gemini API key](https://aistudio.google.com/apikey) (optional for local manual-entry use; required to enable AI extraction)
 
 ## Getting started
 
@@ -110,7 +111,7 @@ The home page shows a live "Backend API: Connected" badge when everything is wir
 | `LEAD_REQUESTS_PER_HOUR`    | Save requests per client IP per API process                  | `5`                     |
 | `REPORT_CREATIONS_PER_HOUR` | Report creations per client IP per API process               | `20`                    |
 | `GEMINI_API_KEY`            | Gemini API key (**server only**)                             | -                       |
-| `GEMINI_MODEL`              | Gemini model name                                            | `gemini-2.5-flash`      |
+| `GEMINI_MODEL`              | Gemini model name                                            | `gemini-3.5-flash-lite` |
 | `AI_DAILY_SPEND_CAP_USD`    | Atomic UTC-day cap for AI extraction; maximum is `$5`        | `5`                     |
 | `AI_INPUT_COST_PER_1K_USD`  | Active Gemini input price per 1,000 tokens                   | `0.0003`                |
 | `AI_OUTPUT_COST_PER_1K_USD` | Active Gemini output price per 1,000 tokens                  | `0.0025`                |
@@ -129,14 +130,15 @@ The home page shows a live "Backend API: Connected" badge when everything is wir
 
 In the Supabase Dashboard, open **SQL Editor**, paste and run
 [`supabase/migrations/20261220000000_lead_reports.sql`](./supabase/migrations/20261220000000_lead_reports.sql).
-Then run [`supabase/migrations/20261220000001_public_share_reports.sql`](./supabase/migrations/20261220000001_public_share_reports.sql)
-and [`supabase/migrations/20261221000000_ai_daily_spend.sql`](./supabase/migrations/20261221000000_ai_daily_spend.sql).
+Then run [`supabase/migrations/20261220000001_public_share_reports.sql`](./supabase/migrations/20261220000001_public_share_reports.sql),
+[`supabase/migrations/20261221000000_ai_daily_spend.sql`](./supabase/migrations/20261221000000_ai_daily_spend.sql),
+and [`supabase/migrations/20261221000001_harden_report_rpc_search_path.sql`](./supabase/migrations/20261221000001_harden_report_rpc_search_path.sql).
 This creates `leads` (private contact details) and `saved_reports` (report snapshots),
 enables row-level security without public policies, adds service-role-only RPCs for
 persisting public reports and attaching private lead details, and creates the atomic
-UTC-day AI spend ledger. Reports can be shared before an email address is provided. The
-API reads only the report payload and timestamp; it never includes lead details in the
-report response.
+UTC-day AI spend ledger and hardens the report RPC search paths. Reports can be shared
+before an email address is provided. The API reads only the report payload and timestamp;
+it never includes lead details in the report response.
 
 Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `backend/.env`, and set the Resend
 variables above. Set `API_PUBLIC_URL` to the externally reachable backend origin so social
@@ -162,7 +164,7 @@ or quota as an independent backstop.
 
 ### Production deployment
 
-1. Apply all three Supabase migrations above and copy the project URL and **service-role
+1. Apply all four Supabase migrations above and copy the project URL and **service-role
    key** into the Render secret store. Never add either key to a `VITE_` variable.
 2. Create the Render service from [`render.yaml`](./render.yaml). Configure the
    `sync: false` values in Render's dashboard: `CORS_ORIGIN` (exact HTTPS Vercel origin,
@@ -182,6 +184,7 @@ The GitHub workflow in [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) 
 lint, type-checking, tests, and builds on pushes and pull requests targeting `main`.
 Deployment and CI status must be verified in the provider dashboards after configuration;
 the presence of these files alone does not mean that a live release has happened.
+Current verified URLs and blockers are tracked in [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 ## Scripts
 

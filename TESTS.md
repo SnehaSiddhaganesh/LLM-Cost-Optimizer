@@ -64,6 +64,15 @@ npm run test:watch --prefix frontend
 
 - Returns HTTP 429 after the configured per-IP AI request limit.
 
+#### `backend/tests/reportRateLimit.test.ts` — 2 tests
+
+- Limits lead capture requests per client IP.
+- Limits report creation requests per client IP.
+
+#### `backend/tests/reportEmail.test.ts` — 1 test
+
+- Does not log provider error details when report email delivery fails.
+
 #### `backend/tests/reports.test.ts` — 9 tests
 
 - Rejects invalid email addresses before attempting to save a report.
@@ -91,6 +100,13 @@ npm run test:watch --prefix frontend
 - Requires configured HTTPS services and trusted proxy hops in production.
 
 ### Frontend
+
+#### `frontend/src/lib/env.test.ts` — 4 tests
+
+- Allows the Vite proxy outside production.
+- Requires a valid HTTPS backend origin in production.
+- Rejects path-based and trailing-slash API URLs.
+- Accepts a valid public HTTPS API origin.
 
 #### `frontend/src/features/workloads/validation.test.ts` — 5 tests
 
@@ -133,16 +149,18 @@ npm run test:watch --prefix frontend
 - Uses extra precision for tiny LLM costs.
 - Formats numbers with separators.
 
-**Current total: 61 tests** (41 backend, 20 frontend).
+**Current total: 68 tests** (44 backend, 24 frontend).
 
-## Latest recorded verification
+## Latest verification — 2026-12-21
 
 - Command: `npm run test:ci`
-- Result: 41 backend tests and 20 frontend tests passed on 2026-12-20.
+- Result: type-check passed; 44 backend tests and 24 frontend tests passed.
 - Command: `npm run lint`
-- Result: backend and frontend lint passed on 2026-12-20.
+- Result: backend and frontend lint passed.
 - Command: `npm run build`
-- Result: backend and frontend production builds passed on 2026-12-20.
-- GitHub Actions: run `50583538731` concluded `success` for commit `b1045e2` on 2026-12-20.
+- Result: backend and frontend production builds passed.
+- GitHub Actions: run `50744838261` concluded `success` for published commit `1b8d37b` on 2026-12-21.
+
+The local checks above ran on Node `22.16.0`; package manifests require Node `>=24.15.0 <25`. They confirm the commands passed on this machine, but do not replace verification on the declared runtime. The recorded Actions success is for the previously published `1b8d37b` commit, not the current worktree.
 
 These are repository/runtime verification facts. They are not a claim about a live deployed environment.

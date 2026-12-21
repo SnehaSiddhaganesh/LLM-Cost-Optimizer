@@ -1,4 +1,4 @@
-export const PRICING_VERSION = '2026-12-19'
+export const PRICING_VERSION = '2026-12-21'
 
 export type PricingTier = 'flagship' | 'mid' | 'small'
 
