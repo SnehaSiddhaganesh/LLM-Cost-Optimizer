@@ -8,6 +8,7 @@ A full-stack web app that helps teams understand, compare and reduce their LLM A
 ## Assignment documentation
 
 - [Architecture](./ARCHITECTURE.md)
+- [Development log](./DEVLOG.md)
 - [Build log](./BUILD_LOG.md)
 - [Retrospective](./RETRO.md)
 - [Automated tests](./TESTS.md)
