@@ -134,3 +134,15 @@ npm run test:watch --prefix frontend
 - Formats numbers with separators.
 
 **Current total: 61 tests** (41 backend, 20 frontend).
+
+## Latest recorded verification
+
+- Command: `npm run test:ci`
+- Result: 41 backend tests and 20 frontend tests passed on 2026-12-20.
+- Command: `npm run lint`
+- Result: backend and frontend lint passed on 2026-12-20.
+- Command: `npm run build`
+- Result: backend and frontend production builds passed on 2026-12-20.
+- GitHub Actions: run `50583538731` concluded `success` for commit `b1045e2` on 2026-12-20.
+
+These are repository/runtime verification facts. They are not a claim about a live deployed environment.

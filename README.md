@@ -5,6 +5,21 @@ A full-stack web app that helps teams understand, compare and reduce their LLM A
 > Production deployment needs project-owned Vercel, Render, Supabase, Gemini and Resend configuration.
 > The repository contains deployment configuration, but no live deployment is implied.
 
+## Assignment documentation
+
+- [Architecture](./ARCHITECTURE.md)
+- [Build log](./BUILD_LOG.md)
+- [Retrospective](./RETRO.md)
+- [Automated tests](./TESTS.md)
+- [Pricing sources](./PRICING_SOURCES.md)
+- [Model tiers](./MODEL_TIERS.md)
+- [AI prompts and schemas](./PROMPTS.md)
+- [Go-to-market](./GTM.md)
+- [Unit economics](./UNIT_ECONOMICS.md)
+- [Customer conversations](./CUSTOMER_CONVERSATIONS.md)
+- [Landing copy](./LANDING_COPY.md)
+- [Metrics](./METRICS.md)
+
 ## Tech stack
 
 | Layer    | Technology                                            |
